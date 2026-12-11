@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
+const API = process.env.NEXT_PUBLIC_API_URL ?? 'https://smart-restaurant-api-one.vercel.app/api/v1';
 
 export default function StatusCard() {
   const [state, setState] = useState<'checking' | 'online' | 'offline'>('checking');
