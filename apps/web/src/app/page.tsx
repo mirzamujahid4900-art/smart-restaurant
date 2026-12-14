@@ -1,57 +1,101 @@
 "use client";
 import { useState } from "react";
 
-export default function LoginPage() {
+const MENU = [
+  { id: 1, name: "Chicken Biryani", price: 350, cat: "Biryani" },
+  { id: 2, name: "Beef Biryani", price: 450, cat: "Biryani" },
+  { id: 3, name: "Chicken Karahi", price: 1200, cat: "Karahi" },
+  { id: 4, name: "Chicken Tikka", price: 650, cat: "BBQ" },
+  { id: 5, name: "Zinger Burger", price: 550, cat: "Fast Food" },
+  { id: 6, name: "Chicken Pizza", price: 900, cat: "Fast Food" },
+  { id: 7, name: "Cold Drink", price: 120, cat: "Drinks" },
+  { id: 8, name: "Mint Margarita", price: 250, cat: "Drinks" },
+];
+
+export default function Home() {
   const [restId, setRestId] = useState("");
   const [pass, setPass] = useState("");
   const [loggedIn, setLoggedIn] = useState("");
   const [error, setError] = useState("");
+  const [cart, setCart] = useState<any[]>([]);
+  const [orders, setOrders] = useState<any[]>([
+    { table: 2, item: "Biryani", status: "Cooking" },
+    { table: 1, item: "Pizza", status: "New" },
+  ]);
+  const [table, setTable] = useState("Table 3");
 
   const login = () => {
-    if (restId === "REST-101" && pass === "1234") {
-      setLoggedIn("Bismillah Biryani House");
-      setError("");
-    } else if (restId === "ADMIN" && pass === "admin123") {
-      setLoggedIn("ADMIN - Sab Restaurants");
-      setError("");
-    } else {
-      setError("Ghalat ID ya Password! Dobara try karo.");
-    }
+    if (restId === "REST-101" && pass === "1234") { setLoggedIn("Bismillah Biryani House"); setError(""); }
+    else if (restId === "ADMIN" && pass === "admin123") { setLoggedIn("ADMIN - Sab Restaurants"); setError(""); }
+    else setError("Ghalat ID ya Password!");
   };
 
-  if (loggedIn) {
+  const addToCart = (item: any) => setCart([...cart, item]);
+  const total = cart.reduce((s, i) => s + i.price, 0);
+  const placeOrder = () => {
+    if (cart.length === 0) return;
+    setOrders([...orders, { table: table, item: cart.map(c => c.name).join(", "), status: "New" }]);
+    setCart([]);
+    alert("Order Place Ho Gaya! ✅");
+  };
+
+  if (!loggedIn) {
     return (
-      <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", padding: "20px" }}>
-        <h1>🍽️ Welcome - {loggedIn}</h1>
-        <p style={{ color: "#22C55E" }}>● LIVE - Subscription: ACTIVE ✅</p>
-        <div style={{ display: "flex", gap: "15px", flexWrap: "wrap", marginTop: "20px" }}>
-          <div style={{ background: "#1E293B", padding: "20px", borderRadius: "15px", flex: 1, minWidth: "140px" }}><p>💰 Aaj Ki Sale</p><h2>Rs. 14,700</h2></div>
-          <div style={{ background: "#1E293B", padding: "20px", borderRadius: "15px", flex: 1, minWidth: "140px" }}><p>🧾 Orders</p><h2>34</h2></div>
-          <div style={{ background: "#1E293B", padding: "20px", borderRadius: "15px", flex: 1, minWidth: "140px" }}><p>🪑 Free Tables</p><h2>3 / 6</h2></div>
+      <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center", padding: "20px" }}>
+        <div style={{ background: "#1E293B", padding: "30px", borderRadius: "20px", width: "100%", maxWidth: "380px", textAlign: "center" }}>
+          <h1>🍽️ Smart Restaurant</h1><p>Restaurant Login</p>
+          <label style={{ display: "block", textAlign: "left", marginTop: "15px" }}>Restaurant ID</label>
+          <input value={restId} onChange={(e) => setRestId(e.target.value)} placeholder="REST-101" style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "none", marginTop: "5px", color: "#000", background: "#fff", fontSize: "16px" }} />
+          <label style={{ display: "block", textAlign: "left", marginTop: "12px" }}>Password</label>
+          <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="1234" style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "none", marginTop: "5px", color: "#000", background: "#fff", fontSize: "16px" }} />
+          {error && <p style={{ color: "#F87171" }}>{error}</p>}
+          <button onClick={login} style={{ width: "100%", background: "#F97316", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", marginTop: "15px", fontWeight: "bold", fontSize: "16px" }}>Login →</button>
+          <p style={{ fontSize: "12px", color: "#94A3B8", marginTop: "15px" }}>Demo: REST-101 / 1234</p>
         </div>
-        <div style={{ background: "#1E293B", padding: "20px", borderRadius: "15px", marginTop: "20px" }}>
-          <h3>👨‍🍳 Live Orders</h3>
-          <p>• Table 2 - Biryani - Cooking</p>
-          <p>• Table 1 - Pizza - New</p>
-        </div>
-        <button onClick={() => setLoggedIn("")} style={{ marginTop: "20px", background: "#EF4444", color: "#fff", border: "none", padding: "10px 20px", borderRadius: "10px", cursor: "pointer" }}>Logout</button>
       </div>
     );
   }
 
   return (
-    <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center", padding: "20px" }}>
-      <div style={{ background: "#1E293B", padding: "30px", borderRadius: "20px", width: "100%", maxWidth: "380px", textAlign: "center" }}>
-        <h1>🍽️ Smart Restaurant</h1>
-        <p>Restaurant Login</p>
-        <label style={{ display: "block", textAlign: "left", marginTop: "15px", fontSize: "14px" }}>Restaurant ID</label>
-        <input value={restId} onChange={(e) => setRestId(e.target.value)} placeholder="REST-101" style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "none", marginTop: "5px", boxSizing: "border-box", color: "#000", background: "#fff", fontSize: "16px" }} />
-        <label style={{ display: "block", textAlign: "left", marginTop: "12px", fontSize: "14px" }}>Password</label>
-        <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="1234" style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "none", marginTop: "5px", boxSizing: "border-box", color: "#000", background: "#fff", fontSize: "16px" }} />
-        {error && <p style={{ color: "#F87171" }}>{error}</p>}
-        <button onClick={login} style={{ width: "100%", background: "#F97316", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", marginTop: "15px", cursor: "pointer", fontWeight: "bold", fontSize: "16px" }}>Login →</button>
-        <p style={{ fontSize: "12px", color: "#94A3B8", marginTop: "15px" }}>Demo: ID = REST-101, Password = 1234<br />Admin: ID = ADMIN, Password = admin123</p>
+    <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", padding: "15px" }}>
+      <h1>🍽️ {loggedIn}</h1>
+      <p style={{ color: "#22C55E" }}>● LIVE - ACTIVE ✅</p>
+      <div style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
+        <div style={{ background: "#1E293B", padding: "15px", borderRadius: "12px", flex: 1 }}><p>💰 Sale</p><h2>Rs. {14700 + total}</h2></div>
+        <div style={{ background: "#1E293B", padding: "15px", borderRadius: "12px", flex: 1 }}><p>🧾 Orders</p><h2>{34 + orders.length - 2}</h2></div>
       </div>
+
+      <div style={{ background: "#1E293B", padding: "15px", borderRadius: "15px", marginTop: "15px" }}>
+        <h3>🪑 Table Select Karo</h3>
+        <select value={table} onChange={(e) => setTable(e.target.value)} style={{ width: "100%", padding: "10px", borderRadius: "8px", color: "#000", fontSize: "16px" }}>
+          <option>Table 1</option><option>Table 2</option><option>Table 3</option><option>Table 4</option><option>Table 5</option><option>Table 6</option>
+        </select>
+      </div>
+
+      <h3 style={{ marginTop: "20px" }}>📋 Menu - Add Karo</h3>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+        {MENU.map(m => (
+          <div key={m.id} style={{ background: "#1E293B", padding: "12px", borderRadius: "12px" }}>
+            <b>{m.name}</b><p style={{ color: "#94A3B8", fontSize: "12px" }}>{m.cat}</p>
+            <p style={{ color: "#F97316", fontWeight: "bold" }}>Rs. {m.price}</p>
+            <button onClick={() => addToCart(m)} style={{ width: "100%", background: "#22C55E", color: "#fff", border: "none", padding: "8px", borderRadius: "8px", fontWeight: "bold" }}>+ Add</button>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ background: "#F97316", padding: "15px", borderRadius: "15px", marginTop: "20px" }}>
+        <h3>🧺 Cart - {table} ({cart.length} items)</h3>
+        {cart.map((c, i) => <p key={i}>• {c.name} - Rs. {c.price}</p>)}
+        <h2>Total: Rs. {total}</h2>
+        <button onClick={placeOrder} style={{ width: "100%", background: "#fff", color: "#000", border: "none", padding: "12px", borderRadius: "10px", fontWeight: "bold", fontSize: "16px" }}>✅ Order Place Karo</button>
+      </div>
+
+      <div style={{ background: "#1E293B", padding: "15px", borderRadius: "15px", marginTop: "15px" }}>
+        <h3>👨‍🍳 Live Orders</h3>
+        {orders.map((o, i) => <p key={i}>• {o.table} - {o.item} - {o.status}</p>)}
+      </div>
+
+      <button onClick={() => setLoggedIn("")} style={{ marginTop: "15px", background: "#EF4444", color: "#fff", border: "none", padding: "10px 20px", borderRadius: "10px" }}>Logout</button>
     </div>
   );
 }
