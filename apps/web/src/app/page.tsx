@@ -19,10 +19,11 @@ export default function Home() {
   const [error, setError] = useState("");
   const [cart, setCart] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([
-    { table: 2, item: "Biryani", status: "Cooking" },
-    { table: 1, item: "Pizza", status: "New" },
+    { table: "Table 2", item: "Biryani", status: "Cooking" },
+    { table: "Table 1", item: "Pizza", status: "New" },
   ]);
   const [table, setTable] = useState("Table 3");
+  const [bill, setBill] = useState<any>(null);
 
   const login = () => {
     if (restId === "REST-101" && pass === "1234") { setLoggedIn("Bismillah Biryani House"); setError(""); }
@@ -34,9 +35,10 @@ export default function Home() {
   const total = cart.reduce((s, i) => s + i.price, 0);
   const placeOrder = () => {
     if (cart.length === 0) return;
+    const newBill = { table, items: [...cart], total, date: new Date().toLocaleString(), billNo: Math.floor(1000 + Math.random() * 9000) };
     setOrders([...orders, { table: table, item: cart.map(c => c.name).join(", "), status: "New" }]);
+    setBill(newBill);
     setCart([]);
-    alert("Order Place Ho Gaya! ✅");
   };
 
   if (!loggedIn) {
@@ -56,6 +58,30 @@ export default function Home() {
     );
   }
 
+  if (bill) {
+    return (
+      <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", display: "flex", justifyContent: "center", padding: "20px" }}>
+        <div style={{ background: "#fff", color: "#000", padding: "25px", borderRadius: "15px", width: "100%", maxWidth: "380px", height: "fit-content" }}>
+          <h2 style={{ textAlign: "center" }}>🍽️ {loggedIn}</h2>
+          <p style={{ textAlign: "center", fontSize: "13px" }}>Jhelum - Smart Restaurant System</p>
+          <hr />
+          <p><b>Bill No:</b> #{bill.billNo}</p>
+          <p><b>Table:</b> {bill.table}</p>
+          <p><b>Date:</b> {bill.date}</p>
+          <hr />
+          {bill.items.map((it: any, i: number) => (
+            <div key={i} style={{ display: "flex", justifyContent: "space-between" }}><span>{it.name}</span><span>Rs. {it.price}</span></div>
+          ))}
+          <hr />
+          <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "18px" }}><span>Total</span><span>Rs. {bill.total}</span></div>
+          <p style={{ textAlign: "center", marginTop: "15px" }}>Shukriya! Phir Tashreef Layein ❤️</p>
+          <button onClick={() => window.print()} style={{ width: "100%", background: "#0F172A", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", fontWeight: "bold", marginTop: "10px" }}>🖨️ Print / Save PDF</button>
+          <button onClick={() => setBill(null)} style={{ width: "100%", background: "#22C55E", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", fontWeight: "bold", marginTop: "10px" }}>✅ Wapis Dashboard Pe Jao</button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", padding: "15px" }}>
       <h1>🍽️ {loggedIn}</h1>
@@ -64,14 +90,12 @@ export default function Home() {
         <div style={{ background: "#1E293B", padding: "15px", borderRadius: "12px", flex: 1 }}><p>💰 Sale</p><h2>Rs. {14700 + total}</h2></div>
         <div style={{ background: "#1E293B", padding: "15px", borderRadius: "12px", flex: 1 }}><p>🧾 Orders</p><h2>{34 + orders.length - 2}</h2></div>
       </div>
-
       <div style={{ background: "#1E293B", padding: "15px", borderRadius: "15px", marginTop: "15px" }}>
         <h3>🪑 Table Select Karo</h3>
         <select value={table} onChange={(e) => setTable(e.target.value)} style={{ width: "100%", padding: "10px", borderRadius: "8px", color: "#000", fontSize: "16px" }}>
           <option>Table 1</option><option>Table 2</option><option>Table 3</option><option>Table 4</option><option>Table 5</option><option>Table 6</option>
         </select>
       </div>
-
       <h3 style={{ marginTop: "20px" }}>📋 Menu - Add Karo</h3>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
         {MENU.map(m => (
@@ -82,19 +106,16 @@ export default function Home() {
           </div>
         ))}
       </div>
-
       <div style={{ background: "#F97316", padding: "15px", borderRadius: "15px", marginTop: "20px" }}>
         <h3>🧺 Cart - {table} ({cart.length} items)</h3>
         {cart.map((c, i) => <p key={i}>• {c.name} - Rs. {c.price}</p>)}
         <h2>Total: Rs. {total}</h2>
-        <button onClick={placeOrder} style={{ width: "100%", background: "#fff", color: "#000", border: "none", padding: "12px", borderRadius: "10px", fontWeight: "bold", fontSize: "16px" }}>✅ Order Place Karo</button>
+        <button onClick={placeOrder} style={{ width: "100%", background: "#fff", color: "#000", border: "none", padding: "12px", borderRadius: "10px", fontWeight: "bold", fontSize: "16px" }}>✅ Order Place Karo - Bill Banao</button>
       </div>
-
       <div style={{ background: "#1E293B", padding: "15px", borderRadius: "15px", marginTop: "15px" }}>
         <h3>👨‍🍳 Live Orders</h3>
         {orders.map((o, i) => <p key={i}>• {o.table} - {o.item} - {o.status}</p>)}
       </div>
-
       <button onClick={() => setLoggedIn("")} style={{ marginTop: "15px", background: "#EF4444", color: "#fff", border: "none", padding: "10px 20px", borderRadius: "10px" }}>Logout</button>
     </div>
   );
