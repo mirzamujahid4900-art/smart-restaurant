@@ -24,6 +24,8 @@ export default function Home() {
   ]);
   const [table, setTable] = useState("Table 3");
   const [bill, setBill] = useState<any>(null);
+  const [showQR, setShowQR] = useState(false);
+  const [isCustomer, setIsCustomer] = useState(false);
 
   const login = () => {
     if (restId === "REST-101" && pass === "1234") { setLoggedIn("Bismillah Biryani House"); setError(""); }
@@ -41,6 +43,32 @@ export default function Home() {
     setCart([]);
   };
 
+  // Customer View - QR Scan karne ke baad
+  if (isCustomer) {
+    return (
+      <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", padding: "15px" }}>
+        <h1 style={{ textAlign: "center" }}>🍽️ Bismillah Biryani House</h1>
+        <p style={{ textAlign: "center", color: "#22C55E" }}>Welcome! - {table} - Apna Order Select Karein</p>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginTop: "15px" }}>
+          {MENU.map(m => (
+            <div key={m.id} style={{ background: "#1E293B", padding: "12px", borderRadius: "12px" }}>
+              <b>{m.name}</b><p style={{ color: "#94A3B8", fontSize: "12px" }}>{m.cat}</p>
+              <p style={{ color: "#F97316", fontWeight: "bold" }}>Rs. {m.price}</p>
+              <button onClick={() => addToCart(m)} style={{ width: "100%", background: "#22C55E", color: "#fff", border: "none", padding: "8px", borderRadius: "8px", fontWeight: "bold" }}>+ Add</button>
+            </div>
+          ))}
+        </div>
+        <div style={{ background: "#F97316", padding: "15px", borderRadius: "15px", marginTop: "20px" }}>
+          <h3>🧺 Aapka Order - {table} ({cart.length})</h3>
+          {cart.map((c, i) => <p key={i}>• {c.name} - Rs. {c.price}</p>)}
+          <h2>Total: Rs. {total}</h2>
+          <button onClick={() => { if(cart.length>0){ alert("Order Kitchen Ko Bhej Diya Gaya! ✅ Waiter Aa Raha Hai"); setCart([]); } }} style={{ width: "100%", background: "#fff", color: "#000", border: "none", padding: "12px", borderRadius: "10px", fontWeight: "bold" }}>✅ Order Bhejo</button>
+        </div>
+        <button onClick={() => setIsCustomer(false)} style={{ width: "100%", marginTop: "15px", background: "#334155", color: "#fff", border: "none", padding: "10px", borderRadius: "10px" }}>Staff Login Pe Jao</button>
+      </div>
+    );
+  }
+
   if (!loggedIn) {
     return (
       <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center", padding: "20px" }}>
@@ -52,6 +80,7 @@ export default function Home() {
           <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="1234" style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "none", marginTop: "5px", color: "#000", background: "#fff", fontSize: "16px" }} />
           {error && <p style={{ color: "#F87171" }}>{error}</p>}
           <button onClick={login} style={{ width: "100%", background: "#F97316", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", marginTop: "15px", fontWeight: "bold", fontSize: "16px" }}>Login →</button>
+          <button onClick={() => setIsCustomer(true)} style={{ width: "100%", background: "#22C55E", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", marginTop: "10px", fontWeight: "bold" }}>📱 Customer Hoon - Menu Dekho</button>
           <p style={{ fontSize: "12px", color: "#94A3B8", marginTop: "15px" }}>Demo: REST-101 / 1234</p>
         </div>
       </div>
@@ -63,17 +92,10 @@ export default function Home() {
       <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", display: "flex", justifyContent: "center", padding: "20px" }}>
         <div style={{ background: "#fff", color: "#000", padding: "25px", borderRadius: "15px", width: "100%", maxWidth: "380px", height: "fit-content" }}>
           <h2 style={{ textAlign: "center" }}>🍽️ {loggedIn}</h2>
-          <p style={{ textAlign: "center", fontSize: "13px" }}>Jhelum - Smart Restaurant System</p>
-          <hr />
-          <p><b>Bill No:</b> #{bill.billNo}</p>
-          <p><b>Table:</b> {bill.table}</p>
-          <p><b>Date:</b> {bill.date}</p>
-          <hr />
-          {bill.items.map((it: any, i: number) => (
-            <div key={i} style={{ display: "flex", justifyContent: "space-between" }}><span>{it.name}</span><span>Rs. {it.price}</span></div>
-          ))}
-          <hr />
-          <div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "18px" }}><span>Total</span><span>Rs. {bill.total}</span></div>
+          <p style={{ textAlign: "center", fontSize: "13px" }}>Jhelum - Smart Restaurant System</p><hr />
+          <p><b>Bill No:</b> #{bill.billNo}</p><p><b>Table:</b> {bill.table}</p><p><b>Date:</b> {bill.date}</p><hr />
+          {bill.items.map((it: any, i: number) => (<div key={i} style={{ display: "flex", justifyContent: "space-between" }}><span>{it.name}</span><span>Rs. {it.price}</span></div>))}
+          <hr /><div style={{ display: "flex", justifyContent: "space-between", fontWeight: "bold", fontSize: "18px" }}><span>Total</span><span>Rs. {bill.total}</span></div>
           <p style={{ textAlign: "center", marginTop: "15px" }}>Shukriya! Phir Tashreef Layein ❤️</p>
           <button onClick={() => window.print()} style={{ width: "100%", background: "#0F172A", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", fontWeight: "bold", marginTop: "10px" }}>🖨️ Print / Save PDF</button>
           <button onClick={() => setBill(null)} style={{ width: "100%", background: "#22C55E", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", fontWeight: "bold", marginTop: "10px" }}>✅ Wapis Dashboard Pe Jao</button>
@@ -86,6 +108,22 @@ export default function Home() {
     <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", padding: "15px" }}>
       <h1>🍽️ {loggedIn}</h1>
       <p style={{ color: "#22C55E" }}>● LIVE - ACTIVE ✅</p>
+
+      <div style={{ background: "#1E293B", padding: "15px", borderRadius: "15px", marginTop: "15px", textAlign: "center" }}>
+        <h3>📷 QR Code - Table Ke Liye</h3>
+        {!showQR ? (
+          <button onClick={() => setShowQR(true)} style={{ width: "100%", background: "#8B5CF6", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", fontWeight: "bold" }}>QR Code Dikhao</button>
+        ) : (
+          <div>
+            <p>{table} Ka QR - Customer Scan Karega</p>
+            <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://smart-restaurant-chi-six.vercel.app/${table}`} alt="QR" style={{ background: "#fff", padding: "10px", borderRadius: "10px" }} />
+            <p style={{ fontSize: "12px", color: "#94A3B8" }}>Is ko Print karke {table} pe laga do</p>
+            <button onClick={() => window.print()} style={{ background: "#fff", color: "#000", border: "none", padding: "8px 15px", borderRadius: "8px", fontWeight: "bold", marginRight: "5px" }}>🖨️ Print QR</button>
+            <button onClick={() => setShowQR(false)} style={{ background: "#EF4444", color: "#fff", border: "none", padding: "8px 15px", borderRadius: "8px" }}>Band Karo</button>
+          </div>
+        )}
+      </div>
+
       <div style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
         <div style={{ background: "#1E293B", padding: "15px", borderRadius: "12px", flex: 1 }}><p>💰 Sale</p><h2>Rs. {14700 + total}</h2></div>
         <div style={{ background: "#1E293B", padding: "15px", borderRadius: "12px", flex: 1 }}><p>🧾 Orders</p><h2>{34 + orders.length - 2}</h2></div>
