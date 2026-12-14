@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const MENU = [
   { id: 1, name: "Chicken Biryani", price: 350, cat: "Biryani" },
@@ -27,6 +27,16 @@ export default function Home() {
   const [showQR, setShowQR] = useState(false);
   const [isCustomer, setIsCustomer] = useState(false);
 
+  // QR Scan karte hi Direct Customer Menu khulega
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("customer") === "true") {
+      const t = params.get("table");
+      if (t) setTable(t);
+      setIsCustomer(true);
+    }
+  }, []);
+
   const login = () => {
     if (restId === "REST-101" && pass === "1234") { setLoggedIn("Bismillah Biryani House"); setError(""); }
     else if (restId === "ADMIN" && pass === "admin123") { setLoggedIn("ADMIN - Sab Restaurants"); setError(""); }
@@ -43,7 +53,6 @@ export default function Home() {
     setCart([]);
   };
 
-  // Customer View - QR Scan karne ke baad
   if (isCustomer) {
     return (
       <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", padding: "15px" }}>
@@ -64,7 +73,7 @@ export default function Home() {
           <h2>Total: Rs. {total}</h2>
           <button onClick={() => { if(cart.length>0){ alert("Order Kitchen Ko Bhej Diya Gaya! ✅ Waiter Aa Raha Hai"); setCart([]); } }} style={{ width: "100%", background: "#fff", color: "#000", border: "none", padding: "12px", borderRadius: "10px", fontWeight: "bold" }}>✅ Order Bhejo</button>
         </div>
-        <button onClick={() => setIsCustomer(false)} style={{ width: "100%", marginTop: "15px", background: "#334155", color: "#fff", border: "none", padding: "10px", borderRadius: "10px" }}>Staff Login Pe Jao</button>
+        <button onClick={() => { setIsCustomer(false); window.location.href="/"; }} style={{ width: "100%", marginTop: "15px", background: "#334155", color: "#fff", border: "none", padding: "10px", borderRadius: "10px" }}>Staff Login Pe Jao</button>
       </div>
     );
   }
@@ -108,7 +117,6 @@ export default function Home() {
     <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", padding: "15px" }}>
       <h1>🍽️ {loggedIn}</h1>
       <p style={{ color: "#22C55E" }}>● LIVE - ACTIVE ✅</p>
-
       <div style={{ background: "#1E293B", padding: "15px", borderRadius: "15px", marginTop: "15px", textAlign: "center" }}>
         <h3>📷 QR Code - Table Ke Liye</h3>
         {!showQR ? (
@@ -116,14 +124,13 @@ export default function Home() {
         ) : (
           <div>
             <p>{table} Ka QR - Customer Scan Karega</p>
-            <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://smart-restaurant-chi-six.vercel.app/${table}`} alt="QR" style={{ background: "#fff", padding: "10px", borderRadius: "10px" }} />
-            <p style={{ fontSize: "12px", color: "#94A3B8" }}>Is ko Print karke {table} pe laga do</p>
+            <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`https://smart-restaurant-chi-six.vercel.app/?customer=true&table=${table}`)}`} alt="QR" style={{ background: "#fff", padding: "10px", borderRadius: "10px" }} />
+            <p style={{ fontSize: "12px", color: "#94A3B8" }}>Is ko Print karke {table} pe laga do - Scan karte hi Menu khulega</p>
             <button onClick={() => window.print()} style={{ background: "#fff", color: "#000", border: "none", padding: "8px 15px", borderRadius: "8px", fontWeight: "bold", marginRight: "5px" }}>🖨️ Print QR</button>
             <button onClick={() => setShowQR(false)} style={{ background: "#EF4444", color: "#fff", border: "none", padding: "8px 15px", borderRadius: "8px" }}>Band Karo</button>
           </div>
         )}
       </div>
-
       <div style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
         <div style={{ background: "#1E293B", padding: "15px", borderRadius: "12px", flex: 1 }}><p>💰 Sale</p><h2>Rs. {14700 + total}</h2></div>
         <div style={{ background: "#1E293B", padding: "15px", borderRadius: "12px", flex: 1 }}><p>🧾 Orders</p><h2>{34 + orders.length - 2}</h2></div>
