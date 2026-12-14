@@ -5,13 +5,41 @@ import { useRouter } from "next/navigation";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("Admin");
+  const [role, setRole] = useState("SUPER_ADMIN");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleLogin = (e: any) => {
+  const handleLogin = async (e: any) => {
     e.preventDefault();
-    alert(`${role} Login Successful!`);
-    router.push("/");
+    setError("");
+    setLoading(true);
+    try {
+      const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+      const res = await fetch(`${API}/api/v1/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.message || "Login failed");
+        setLoading(false);
+        return;
+      }
+      localStorage.setItem("token", data.access_token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      const userRole = data.user?.role?.name || role;
+      if (userRole === "SUPER_ADMIN" || userRole === "OWNER") router.push("/admin");
+      else if (userRole === "MANAGER") router.push("/manager");
+      else if (userRole === "WAITER") router.push("/waiter");
+      else if (userRole === "KITCHEN") router.push("/kitchen");
+      else if (userRole === "CASHIER") router.push("/cashier");
+      else router.push("/");
+    } catch (err) {
+      setError("API se connect nahi ho raha. Check karo API chal rahi hai?");
+      setLoading(false);
+    }
   };
 
   return (
@@ -21,16 +49,18 @@ export default function LoginPage() {
       <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <label>Select Role</label>
         <select value={role} onChange={(e) => setRole(e.target.value)} style={{ padding: 10 }}>
-          <option>Admin</option>
-          <option>Manager</option>
-          <option>Waiter</option>
+          <option value="SUPER_ADMIN">Admin</option>
+          <option value="OWNER">Owner</option>
+          <option value="MANAGER">Manager</option>
+          <option value="WAITER">Waiter</option>
+          <option value="KITCHEN">Kitchen</option>
+          <option value="CASHIER">Cashier</option>
         </select>
-        <label>Email</label>
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter email" style={{ padding: 10 }} />
-        <label>Password</label>
-        <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter password" style={{ padding: 10 }} />
-        <button type="submit" style={{ padding: 12, background: "black", color: "white", borderRadius: 8, cursor: "pointer" }}>
-          Login as {role}
+        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required style={{ padding: 10 }} />
+        <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required style={{ padding: 10 }} />
+        {error && <p style={{ color: "red", fontSize: 14 }}>{error}</p>}
+        <button type="submit" disabled={loading} style={{ padding: 12, background: "#111", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer" }}>
+          {loading ? "Logging in..." : "Login"}
         </button>
       </form>
     </div>
