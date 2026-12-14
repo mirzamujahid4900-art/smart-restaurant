@@ -8,7 +8,6 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   const login = () => {
-    // Demo IDs - baad me asli database se connect karenge
     if (restId === "REST-101" && pass === "1234") {
       setLoggedIn("Bismillah Biryani House");
       setError("");
@@ -45,10 +44,12 @@ export default function LoginPage() {
       <div style={{ background: "#1E293B", padding: "30px", borderRadius: "20px", width: "100%", maxWidth: "380px", textAlign: "center" }}>
         <h1>🍽️ Smart Restaurant</h1>
         <p>Restaurant Login</p>
-        <input value={restId} onChange={(e) => setRestId(e.target.value)} placeholder="Restaurant ID - jaise REST-101" style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "none", marginTop: "15px", boxSizing: "border-box" }} />
-        <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Password" style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "none", marginTop: "10px", boxSizing: "border-box" }} />
+        <label style={{ display: "block", textAlign: "left", marginTop: "15px", fontSize: "14px" }}>Restaurant ID</label>
+        <input value={restId} onChange={(e) => setRestId(e.target.value)} placeholder="REST-101" style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "none", marginTop: "5px", boxSizing: "border-box", color: "#000", background: "#fff", fontSize: "16px" }} />
+        <label style={{ display: "block", textAlign: "left", marginTop: "12px", fontSize: "14px" }}>Password</label>
+        <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="1234" style={{ width: "100%", padding: "12px", borderRadius: "10px", border: "none", marginTop: "5px", boxSizing: "border-box", color: "#000", background: "#fff", fontSize: "16px" }} />
         {error && <p style={{ color: "#F87171" }}>{error}</p>}
-        <button onClick={login} style={{ width: "100%", background: "#F97316", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", marginTop: "15px", cursor: "pointer", fontWeight: "bold" }}>Login →</button>
+        <button onClick={login} style={{ width: "100%", background: "#F97316", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", marginTop: "15px", cursor: "pointer", fontWeight: "bold", fontSize: "16px" }}>Login →</button>
         <p style={{ fontSize: "12px", color: "#94A3B8", marginTop: "15px" }}>Demo: ID = REST-101, Password = 1234<br />Admin: ID = ADMIN, Password = admin123</p>
       </div>
     </div>
