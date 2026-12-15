@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 
-const MENU = [
+const INITIAL_MENU = [
   { id: 1, name: "Chicken Biryani", price: 350, cat: "Biryani" },
   { id: 2, name: "Beef Biryani", price: 450, cat: "Biryani" },
   { id: 3, name: "Chicken Karahi", price: 1200, cat: "Karahi" },
@@ -26,8 +26,12 @@ export default function Home() {
   const [bill, setBill] = useState<any>(null);
   const [showQR, setShowQR] = useState(false);
   const [isCustomer, setIsCustomer] = useState(false);
+  const [MENU, setMENU] = useState(INITIAL_MENU);
+  const [showMenuEdit, setShowMenuEdit] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newPrice, setNewPrice] = useState("");
+  const [newCat, setNewCat] = useState("Biryani");
 
-  // QR Scan karte hi Direct Customer Menu khulega
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("customer") === "true") {
@@ -51,6 +55,16 @@ export default function Home() {
     setOrders([...orders, { table: table, item: cart.map(c => c.name).join(", "), status: "New" }]);
     setBill(newBill);
     setCart([]);
+  };
+
+  const addNewItem = () => {
+    if (!newName || !newPrice) { alert("Naam aur Price likho!"); return; }
+    setMENU([...MENU, { id: Date.now(), name: newName, price: Number(newPrice), cat: newCat }]);
+    setNewName(""); setNewPrice(""); alert("Naya Item Add Ho Gaya! ✅");
+  };
+
+  const deleteItem = (id: number) => {
+    if (confirm("Delete karna hai?")) setMENU(MENU.filter(m => m.id !== id));
   };
 
   if (isCustomer) {
@@ -90,7 +104,7 @@ export default function Home() {
           {error && <p style={{ color: "#F87171" }}>{error}</p>}
           <button onClick={login} style={{ width: "100%", background: "#F97316", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", marginTop: "15px", fontWeight: "bold", fontSize: "16px" }}>Login →</button>
           <button onClick={() => setIsCustomer(true)} style={{ width: "100%", background: "#22C55E", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", marginTop: "10px", fontWeight: "bold" }}>📱 Customer Hoon - Menu Dekho</button>
-          <p style={{ fontSize: "12px", color: "#94A3B8", marginTop: "15px" }}>Demo: REST-101 / 1234</p>
+          <p style={{ fontSize: "12px", color: "#94A3B8", marginTop: "15px" }}>Demo: REST-101 / 1234 | ADMIN / admin123</p>
         </div>
       </div>
     );
@@ -117,6 +131,7 @@ export default function Home() {
     <div style={{ fontFamily: "Arial", background: "#0F172A", color: "#fff", minHeight: "100vh", padding: "15px" }}>
       <h1>🍽️ {loggedIn}</h1>
       <p style={{ color: "#22C55E" }}>● LIVE - ACTIVE ✅</p>
+
       <div style={{ background: "#1E293B", padding: "15px", borderRadius: "15px", marginTop: "15px", textAlign: "center" }}>
         <h3>📷 QR Code - Table Ke Liye</h3>
         {!showQR ? (
@@ -125,12 +140,40 @@ export default function Home() {
           <div>
             <p>{table} Ka QR - Customer Scan Karega</p>
             <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(`https://smart-restaurant-chi-six.vercel.app/?customer=true&table=${table}`)}`} alt="QR" style={{ background: "#fff", padding: "10px", borderRadius: "10px" }} />
-            <p style={{ fontSize: "12px", color: "#94A3B8" }}>Is ko Print karke {table} pe laga do - Scan karte hi Menu khulega</p>
+            <p style={{ fontSize: "12px", color: "#94A3B8" }}>Is ko Print karke {table} pe laga do</p>
             <button onClick={() => window.print()} style={{ background: "#fff", color: "#000", border: "none", padding: "8px 15px", borderRadius: "8px", fontWeight: "bold", marginRight: "5px" }}>🖨️ Print QR</button>
             <button onClick={() => setShowQR(false)} style={{ background: "#EF4444", color: "#fff", border: "none", padding: "8px 15px", borderRadius: "8px" }}>Band Karo</button>
           </div>
         )}
       </div>
+
+      {/* MENU EDIT - NAYA */}
+      <div style={{ background: "#F59E0B", padding: "15px", borderRadius: "15px", marginTop: "15px" }}>
+        <h3 style={{ color: "#000" }}>⚙️ Admin Panel - Menu Edit</h3>
+        {!showMenuEdit ? (
+          <button onClick={() => setShowMenuEdit(true)} style={{ width: "100%", background: "#000", color: "#fff", border: "none", padding: "12px", borderRadius: "10px", fontWeight: "bold" }}>Menu Edit Karo</button>
+        ) : (
+          <div style={{ background: "#fff", color: "#000", padding: "12px", borderRadius: "10px", marginTop: "10px" }}>
+            <p><b>Naya Khana Add Karo:</b></p>
+            <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Naam - Chicken Shawarma" style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #ccc", marginTop: "5px" }} />
+            <input value={newPrice} onChange={(e) => setNewPrice(e.target.value)} placeholder="Price - 300" type="number" style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #ccc", marginTop: "8px" }} />
+            <select value={newCat} onChange={(e) => setNewCat(e.target.value)} style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #ccc", marginTop: "8px" }}>
+              <option>Biryani</option><option>Karahi</option><option>BBQ</option><option>Fast Food</option><option>Drinks</option><option>Chinese</option>
+            </select>
+            <button onClick={addNewItem} style={{ width: "100%", background: "#22C55E", color: "#fff", border: "none", padding: "11px", borderRadius: "8px", fontWeight: "bold", marginTop: "10px" }}>➕ Add Karo</button>
+            <hr />
+            <p><b>Menu List - Delete / Price Badlo:</b></p>
+            {MENU.map(m => (
+              <div key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #eee", padding: "8px 0" }}>
+                <span><b>{m.name}</b> - Rs. <input type="number" value={m.price} onChange={(e) => setMENU(MENU.map(x => x.id === m.id ? { ...x, price: Number(e.target.value) } : x))} style={{ width: "70px", padding: "5px", borderRadius: "5px", border: "1px solid #ccc" }} /></span>
+                <button onClick={() => deleteItem(m.id)} style={{ background: "#EF4444", color: "#fff", border: "none", padding: "5px 10px", borderRadius: "6px" }}>❌</button>
+              </div>
+            ))}
+            <button onClick={() => setShowMenuEdit(false)} style={{ width: "100%", background: "#000", color: "#fff", border: "none", padding: "10px", borderRadius: "8px", marginTop: "10px" }}>Band Karo</button>
+          </div>
+        )}
+      </div>
+
       <div style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
         <div style={{ background: "#1E293B", padding: "15px", borderRadius: "12px", flex: 1 }}><p>💰 Sale</p><h2>Rs. {14700 + total}</h2></div>
         <div style={{ background: "#1E293B", padding: "15px", borderRadius: "12px", flex: 1 }}><p>🧾 Orders</p><h2>{34 + orders.length - 2}</h2></div>
