@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Restaurant Menu</title>
+<style>
+body{font-family:Arial;margin:0;background:#fff8f0}
+header{background:#b91c1c;color:#fff;padding:20px;text-align:center}
+.box{max-width:800px;margin:auto;padding:16px}
+.cat{background:#fff;padding:14px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.cat h2{color:#b91c1c;margin:0 0 10px}
+.item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #ddd}
+.admin{background:#111827;color:#fff;padding:16px;border-radius:12px;margin-top:20px}
+input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ddd;box-sizing:border-box}
+button{width:100%;padding:12px;background:#22c55e;border:none;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:6px}
+.qrbox{background:#fff;color:#000;padding:16px;border-radius:12px;margin-top:14px;text-align:center}
+.qrbox img{width:200px;height:200px}
+.small{font-size:13px;color:#666}
+</style>
+</head>
+<body>
+<header><h1 id="title">🍽️ Smart Restaurant</h1><p id="subtitle">Apna Menu - QR Se Kholo</p></header>
+<div class="box">
+
+<div id="loginBox" style="display:none" class="admin">
+<h3>🔐 Restaurant Login</h3>
+<p id="loginMsg"></p>
+<input id="code" placeholder="Restaurant ID - jaise mirza123">
+<input id="pass" type="password" placeholder="Password - jaise 1234">
+<button onclick="login()">Login Karo</button>
+<p class="small" style="color:#fff">Test ke liye: mirza123 / 1234</p>
+</div>
+
+<div id="menu">Loading...</div>
+
+<div id="adminBox" style="display:none" class="admin">
+<h3>➕ Naya Item Add Karo</h3>
+<p id="msg"></p>
+<input id="catName" placeholder="Category - jaise Karahi">
+<input id="itemName" placeholder="Dish - jaise Chicken Karahi">
+<input id="itemPrice" type="number" placeholder="Price - jaise 1200">
+<button onclick="addItem()">Save Karo</button>
+<button onclick="logout()" style="background:#ef4444">Logout</button>
+
+<div class="qrbox">
+<h3>📷 Tumhara QR Code</h3>
+<p>Is ko print karke table pe laga do. Customer scan karega to sirf tumhara menu khulega.</p>
+<img id="qrImg" src="">
+<p id="qrLink"></p>
+<button onclick="window.print()" style="background:#2563eb;color:#fff">QR Print Karo</button>
+</div>
+</div>
+
+</div>
+<script>
+const URL="https://cshmzgyssgelgmknzpxb.supabase.co";
+const KEY="sb_publishable_nu8f2hlUGNdrdeFxPZwlFA_n1xSuD1i";
+const H={"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"};
+// BAAD ME YAHAN APNA NETLIFY LINK DALNA - abhi test ke liye ye hai
+const SITE="https://smart-restaurant-menu.netlify.app";
+
+let currentRest=null;
+let urlCode=new URLSearchParams(location.search).get('r');
+
+async function loadMenu(restId){
+  let rc=await fetch(URL+"/rest/v1/categories?select=*&restaurant_id=eq."+restId+"&order=id",{headers:H});
+  let c=await rc.json(); if(!Array.isArray(c)) c=[];
+  let items=await fetch(URL+"/rest/v1/menu_items?select=*&restaurant_id=eq."+restId+"&order=id",{headers:H}).then(r=>r.json());
+  if(!Array.isArray(items)) items=[];
+  let html="";
+  if(c.length===0) html="<p>Menu khaali hai. Neeche se pehla item add karo.</p>";
+  c.forEach(cat=>{
+    html+=`<div class="cat"><h2>${cat.name}</h2>`;
+    items.filter(i=>i.category_id===cat.id).forEach(i=>{ html+=`<div class="item"><span>${i.name}</span><b>Rs ${i.price}</b></div>`; });
+    html+=`</div>`;
+  });
+  document.getElementById('menu').innerHTML=html;
+}
+async function login(){
+  let code=document.getElementById('code').value.trim();
+  let pass=document.getElementById('pass').value.trim();
+  let r=await fetch(URL+"/rest/v1/restaurants?select=*&code=eq."+encodeURIComponent(code),{headers:H}).then(x=>x.json());
+  if(!r||!r[0]||r[0].password!==pass){ document.getElementById('loginMsg').innerText="Galat ID ya Password!"; return; }
+  currentRest=r[0]; localStorage.setItem('rest', JSON.stringify(currentRest)); showAdmin();
+}
+function showAdmin(){
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('adminBox').style.display='block';
+  document.getElementById('title').innerText="🍽️ "+currentRest.name;
+  document.getElementById('subtitle').innerText="Restaurant Panel - ID: "+currentRest.code;
+  let link=SITE+"/?r="+currentRest.code;
+  document.getElementById('qrLink').innerText=link;
+  document.getElementById('qrImg').src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data="+encodeURIComponent(link);
+  loadMenu(currentRest.id);
+}
+function logout(){ localStorage.removeItem('rest'); location.reload(); }
+async function addItem(){
+  let catName=document.getElementById('catName').value.trim();
+  let itemName=document.getElementById('itemName').value.trim();
+  let price=document.getElementById('itemPrice').value;
+  if(!catName||!itemName||!price){alert('Teeno bharo');return;}
+  document.getElementById('msg').innerText="Save ho raha hai...";
+  let cats=await fetch(URL+"/rest/v1/categories?select=*&restaurant_id=eq."+currentRest.id+"&name=eq."+encodeURIComponent(catName),{headers:H}).then(r=>r.json());
+  let cat=cats[0];
+  if(!cat){
+    let r=await fetch(URL+"/rest/v1/categories",{method:"POST",headers:{...H,"Prefer":"return=representation"},body:JSON.stringify({name:catName,restaurant_id:currentRest.id})});
+    let j=await r.json(); cat=j[0];
+  }
+  let r2=await fetch(URL+"/rest/v1/menu_items",{method:"POST",headers:H,body:JSON.stringify({restaurant_id:currentRest.id,category_id:cat.id,name:itemName,price:price})});
+  if(!r2.ok){ document.getElementById('msg').innerText="Error: "+await r2.text(); }
+  else{ document.getElementById('msg').innerText="Ho gaya! ✅"; loadMenu(currentRest.id); }
+}
+async function init(){
+  if(urlCode){
+    // CUSTOMER VIEW - sirf menu, koi login nahi
+    let r=await fetch(URL+"/rest/v1/restaurants?select=*&code=eq."+encodeURIComponent(urlCode),{headers:H}).then(x=>x.json());
+    if(r&&r[0]){ document.getElementById('title').innerText="🍽️ "+r[0].name; loadMenu(r[0].id); }
+    else document.getElementById('menu').innerHTML="Restaurant nahi mila!";
+    return;
+  }
+  let saved=localStorage.getItem('rest');
+  if(saved){ currentRest=JSON.parse(saved); showAdmin(); }
+  else{ document.getElementById('loginBox').style.display='block'; document.getElementById('menu').innerHTML="<p>Pehle Login karo, phir tumhara menu nazar aayega.</p>"; }
+}
+init();
+</script>
+</body>
+</html>

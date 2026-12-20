@@ -1,37 +1,53 @@
 "use client";
+import { useState, useEffect } from "react";
+import { supabase } from "../lip/supabaseclient";
 
-export default function DashboardPage() {
+export default function Dashboard() {
+  const [restaurant, setRestaurant] = useState<any>(null);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [menuCount, setMenuCount] = useState(0);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("restaurant");
+    if (saved) {
+      const r = JSON.parse(saved);
+      setRestaurant(r);
+      loadData(r.id);
+    } else {
+      window.location.href = "/login";
+    }
+  }, []);
+
+  const loadData = async (restId: string) => {
+    const { data: ord } = await supabase.from("orders").select("*").eq("restaurant_id", restId);
+    if (ord) setOrders(ord);
+    const { data: menu } = await supabase.from("menu_items").select("*").eq("restaurant_id", restId);
+    if (menu) setMenuCount(menu.length);
+  };
+
+  if (!restaurant) return <p style={{ padding: 20 }}>Loading...</p>;
+
   return (
-    <div style={{ padding: 20, maxWidth: 1000, margin: "0 auto" }}>
-      <h1>Admin Dashboard</h1>
-      <p>Welcome back, Admin!</p>
-
-      <div style={{ display: "flex", gap: 16, marginTop: 20, flexWrap: "wrap" }}>
-        <div style={{ flex: 1, minWidth: 200, padding: 20, border: "1px solid #ddd", borderRadius: 12 }}>
-          <h3>Today's Sales</h3>
-          <h1>Rs. 45,000</h1>
-          <p style={{ color: "green" }}>+12% from yesterday</p>
+    <div style={{ padding: 20, maxWidth: 800, margin: "auto", fontFamily: "sans-serif" }}>
+      <h1>{restaurant.name} - Dashboard</h1>
+      <p>Phone: {restaurant.phone} - Tables: {restaurant.table_limit}</p>
+      <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
+        <div style={{ border: "1px solid #ddd", padding: 20, flex: 1 }}>
+          <h2>{orders.length}</h2><p>Total Orders</p>
         </div>
-        <div style={{ flex: 1, minWidth: 200, padding: 20, border: "1px solid #ddd", borderRadius: 12 }}>
-          <h3>Total Orders</h3>
-          <h1>128</h1>
-          <p style={{ color: "green" }}>+8 new orders</p>
+        <div style={{ border: "1px solid #ddd", padding: 20, flex: 1 }}>
+          <h2>{menuCount}</h2><p>Total Dishes</p>
         </div>
-        <div style={{ flex: 1, minWidth: 200, padding: 20, border: "1px solid #ddd", borderRadius: 12 }}>
-          <h3>Active Tables</h3>
-          <h1>14 / 20</h1>
-          <p>6 tables free</p>
+        <div style={{ border: "1px solid #ddd", padding: 20, flex: 1 }}>
+          <h2>{restaurant.table_limit}</h2><p>Tables</p>
         </div>
       </div>
-
-      <div style={{ marginTop: 24, padding: 20, border: "1px solid #ddd", borderRadius: 12 }}>
-        <h3>Recent Orders</h3>
-        <p>Order #101 - Table 5 - Rs. 2,500 - Preparing</p>
-        <p>Order #102 - Table 2 - Rs. 1,800 - Served</p>
-        <p>Order #103 - Table 8 - Rs. 3,200 - Preparing</p>
+      <div style={{ marginTop: 20, display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <button onClick={() => window.location.href = "/menu"} style={{ padding: "12px 20px", background: "black", color: "white" }}>Menu Banao</button>
+        <button onClick={() => window.location.href = "/orders"} style={{ padding: "12px 20px", background: "green", color: "white" }}>Orders Dekho ({orders.length})</button>
+        <button onClick={() => window.location.href = "/qr"} style={{ padding: "12px 20px", background: "orange", color: "white" }}>QR Code</button>
+        <button onClick={() => { localStorage.removeItem("restaurant"); window.location.href = "/login"; }} style={{ padding: "12px 20px" }}>Logout</button>
       </div>
-
-      <a href="/" style={{ display: "inline-block", marginTop: 20 }}>← Back to Home</a>
     </div>
   );
 }
