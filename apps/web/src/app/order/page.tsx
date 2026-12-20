@@ -13,17 +13,15 @@ function OrderContent() {
   useEffect(() => {
     const t = searchParams.get("table");
     if (t) setTable(t);
-    const m = JSON.parse(localStorage.getItem("menu") || "[]");
-    if (m.length === 0) {
-      const d = [
+    async function loadMenu() {
+      const { data } = await supabase.from("menu_items").select("*").eq("restaurant_id", 1).order("id");
+      if (data && data.length > 0) setMenu(data);
+      else setMenu([
         { id: 1, name: "Chicken Karahi", price: 1200, category: "Main" },
         { id: 2, name: "Chicken Biryani", price: 450, category: "Main" },
-        { id: 3, name: "Zinger Burger", price: 550, category: "Fast Food" },
-        { id: 4, name: "Cold Drink", price: 150, category: "Drink" },
-      ];
-      localStorage.setItem("menu", JSON.stringify(d));
-      setMenu(d);
-    } else setMenu(m);
+      ]);
+    }
+    loadMenu();
   }, [searchParams]);
 
   function add(item: any) {
@@ -55,7 +53,7 @@ function OrderContent() {
   return (
     <div style={{ minHeight: "100vh", background: "#f6f6f6", padding: 20 }}>
       <div style={{ maxWidth: 700, margin: "0 auto" }}>
-        <h1 style={{ fontSize: 28, fontWeight: 800 }}>New Order</h1>
+        <h1 style={{ fontSize: 28, fontWeight: 800 }}>Mirza Hotel - New Order</h1>
         <p style={{ color: "#666" }}>You are ordering for: <b>{table}</b></p>
         <select value={table} onChange={(e) => setTable(e.target.value)} style={{ padding: 10, borderRadius: 8, marginTop: 10 }}>
           <option>Table 1</option><option>Table 2</option><option>Table 3</option><option>Table 4</option><option>Table 5</option><option>Take Away</option>
@@ -64,7 +62,7 @@ function OrderContent() {
           {menu.map((m: any) => (
             <div key={m.id} onClick={() => add(m)} style={{ background: "white", padding: 16, borderRadius: 12, cursor: "pointer" }}>
               <div style={{ fontWeight: 800 }}>{m.name}</div>
-              <div style={{ color: "#666" }}>Rs {m.price} | {m.category}</div>
+              <div style={{ color: "#666" }}>Rs {m.price}</div>
               <div style={{ color: "#16a34a", fontWeight: 700, marginTop: 6 }}>+ Add</div>
             </div>
           ))}
