@@ -1,60 +1,81 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 
-const MENU = [
-  { name: "Chicken Karahi", price: 1200 },
-  { name: "Chicken Biryani", price: 400 },
-  { name: "Daal Mash", price: 350 },
-  { name: "Roti", price: 20 },
-  { name: "Cold Drink", price: 120 },
-];
-
-export default function OrderPage() {
-  const [table, setTable] = useState("Table 1");
+function OrderContent() {
+  const searchParams = useSearchParams();
+  const [menu, setMenu] = useState<any[]>([]);
   const [cart, setCart] = useState<any[]>([]);
-  const [msg, setMsg] = useState("");
+  const [table, setTable] = useState("Table 1");
 
-  function addItem(item: any) {
-    setCart([...cart, item]);
+  useEffect(() => {
+    const t = searchParams.get("table");
+    if (t) setTable(t);
+    const m = JSON.parse(localStorage.getItem("menu") || "[]");
+    if (m.length === 0) {
+      const d = [
+        { id: 1, name: "Chicken Karahi", price: 1200, category: "Main" },
+        { id: 2, name: "Chicken Biryani", price: 450, category: "Main" },
+        { id: 3, name: "Zinger Burger", price: 550, category: "Fast Food" },
+        { id: 4, name: "Cold Drink", price: 150, category: "Drink" },
+      ];
+      localStorage.setItem("menu", JSON.stringify(d));
+      setMenu(d);
+    } else setMenu(m);
+  }, [searchParams]);
+
+  function add(item: any) {
+    const f = cart.find((c: any) => c.id === item.id);
+    if (f) setCart(cart.map((c: any) => c.id === item.id ? { ...c, qty: c.qty + 1 } : c));
+    else setCart([...cart, { ...item, qty: 1 }]);
   }
 
-  function sendOrder() {
-    if (cart.length === 0) return alert("Add at least 1 item");
+  const total = cart.reduce((s: number, x: any) => s + x.price * x.qty, 0);
+
+  function placeOrder() {
+    if (cart.length === 0) { alert("Cart is empty"); return; }
     const orders = JSON.parse(localStorage.getItem("orders") || "[]");
-    const total = cart.reduce((s: number, x: any) => s + x.price, 0);
     orders.push({ id: Date.now(), table, items: cart, total, status: "New", time: new Date().toLocaleTimeString() });
     localStorage.setItem("orders", JSON.stringify(orders));
-    setCart([]); setMsg("✅ Order Sent to Kitchen! Total: Rs " + total);
+    setCart([]);
+    alert("Order Sent to Kitchen!");
   }
-
-  const total = cart.reduce((s: number, x: any) => s + x.price, 0);
 
   return (
     <div style={{ minHeight: "100vh", background: "#f6f6f6", padding: 20 }}>
-      <div style={{ background: "white", maxWidth: 600, margin: "0 auto", padding: 24, borderRadius: 16 }}>
-        <h1 style={{ fontSize: 26, fontWeight: 800 }}>🍽️ New Order</h1>
-        <p style={{ color: "#666" }}>Waiter - Select Table & Items</p>
-
-        <label>Select Table</label>
-        <select value={table} onChange={(e) => setTable(e.target.value)} style={{ width: "100%", padding: 12, margin: "6px 0", border: "2px solid #ddd", borderRadius: 8 }}>
+      <div style={{ maxWidth: 700, margin: "0 auto" }}>
+        <h1 style={{ fontSize: 28, fontWeight: 800 }}>New Order</h1>
+        <p style={{ color: "#666" }}>You are ordering for: <b>{table}</b></p>
+        <select value={table} onChange={(e) => setTable(e.target.value)} style={{ padding: 10, borderRadius: 8, marginTop: 10 }}>
           <option>Table 1</option><option>Table 2</option><option>Table 3</option><option>Table 4</option><option>Table 5</option><option>Take Away</option>
         </select>
-
-        <h3>Menu</h3>
-        {MENU.map((m: any, i: number) => (
-          <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "#f9fafb", padding: 12, borderRadius: 8, margin: "6px 0" }}>
-            <span><b>{m.name}</b><br />Rs {m.price}</span>
-            <button onClick={() => addItem(m)} style={{ padding: "8px 16px", background: "black", color: "white", border: 0, borderRadius: 8, fontWeight: 800 }}>+ ADD</button>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 16 }}>
+          {menu.map((m: any) => (
+            <div key={m.id} onClick={() => add(m)} style={{ background: "white", padding: 16, borderRadius: 12, cursor: "pointer" }}>
+              <div style={{ fontWeight: 800 }}>{m.name}</div>
+              <div style={{ color: "#666" }}>Rs {m.price} | {m.category}</div>
+              <div style={{ color: "#16a34a", fontWeight: 700, marginTop: 6 }}>+ Add</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ background: "white", padding: 20, borderRadius: 16, marginTop: 16 }}>
+          <h3>Cart - {table}</h3>
+          {cart.length === 0 && <p style={{ color: "#888" }}>No items yet. Tap any item to add.</p>}
+          {cart.map((c: any) => (
+            <div key={c.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #eee" }}>
+              <span>{c.name} x {c.qty}</span><span>Rs {c.price * c.qty}</span>
+            </div>
+          ))}
+          <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: 18, marginTop: 10 }}>
+            <span>Total</span><span>Rs {total}</span>
           </div>
-        ))}
-
-        <h3>Current Order - {table}</h3>
-        {cart.map((c: any, i: number) => <div key={i} style={{ padding: "6px 0", borderBottom: "1px solid #eee" }}>{c.name} - Rs {c.price}</div>)}
-        <h2>Total: Rs {total}</h2>
-
-        <button onClick={sendOrder} style={{ width: "100%", padding: 14, background: "#16a34a", color: "white", border: 0, borderRadius: 8, fontWeight: 800, fontSize: 16 }}>SEND TO KITCHEN →</button>
-        <p style={{ background: "#f0fdf4", padding: 10, borderRadius: 8 }}>{msg}</p>
+          <button onClick={placeOrder} style={{ width: "100%", background: "black", color: "white", padding: 14, border: "none", borderRadius: 10, fontWeight: 800, marginTop: 12, cursor: "pointer" }}>Send to Kitchen</button>
+        </div>
       </div>
     </div>
   );
+}
+
+export default function OrderPage() {
+  return <Suspense><OrderContent /></Suspense>;
 }
