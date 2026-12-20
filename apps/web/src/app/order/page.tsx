@@ -1,12 +1,14 @@
 "use client";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { supabase } from "../lip/supabaseclient";
 
 function OrderContent() {
   const searchParams = useSearchParams();
   const [menu, setMenu] = useState<any[]>([]);
   const [cart, setCart] = useState<any[]>([]);
   const [table, setTable] = useState("Table 1");
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     const t = searchParams.get("table");
@@ -32,13 +34,22 @@ function OrderContent() {
 
   const total = cart.reduce((s: number, x: any) => s + x.price * x.qty, 0);
 
-  function placeOrder() {
+  async function placeOrder() {
     if (cart.length === 0) { alert("Cart is empty"); return; }
-    const orders = JSON.parse(localStorage.getItem("orders") || "[]");
-    orders.push({ id: Date.now(), table, items: cart, total, status: "New", time: new Date().toLocaleTimeString() });
-    localStorage.setItem("orders", JSON.stringify(orders));
+    setSending(true);
+    const tableNum = table === "Take Away" ? 0 : parseInt(table.replace("Table ", "")) || 0;
+    const { error } = await supabase.from("orders").insert([{
+      type: "qr",
+      table_number: tableNum,
+      items: JSON.stringify(cart),
+      total: total,
+      status: "Preparing",
+      payment_method: "Cash"
+    }]);
+    setSending(false);
+    if (error) { alert("Error: " + error.message); return; }
     setCart([]);
-    alert("Order Sent to Kitchen!");
+    alert("Order Sent to Kitchen! LIVE");
   }
 
   return (
@@ -69,7 +80,7 @@ function OrderContent() {
           <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: 18, marginTop: 10 }}>
             <span>Total</span><span>Rs {total}</span>
           </div>
-          <button onClick={placeOrder} style={{ width: "100%", background: "black", color: "white", padding: 14, border: "none", borderRadius: 10, fontWeight: 800, marginTop: 12, cursor: "pointer" }}>Send to Kitchen</button>
+          <button onClick={placeOrder} disabled={sending} style={{ width: "100%", background: "black", color: "white", padding: 14, border: "none", borderRadius: 10, fontWeight: 800, marginTop: 12, cursor: "pointer" }}>{sending ? "Sending..." : "Send to Kitchen"}</button>
         </div>
       </div>
     </div>
