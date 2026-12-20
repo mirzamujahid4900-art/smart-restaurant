@@ -1,64 +1,70 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-export default function SuperAdminPage() {
-  const [users, setUsers] = useState([
-    { name: "Ali Hassan", role: "Hotel Manager", active: true },
-    { name: "Fatima Noor", role: "Front Desk", active: true },
-    { name: "Ahmed Raza", role: "Waiter", active: false },
-  ]);
+export default function AdminPage() {
+  const [hName, setHName] = useState("");
+  const [hCity, setHCity] = useState("");
+  const [uName, setUName] = useState("");
+  const [uID, setUID] = useState("");
+  const [uPass, setUPass] = useState("");
+  const [uRole, setURole] = useState("Waiter");
+  const [hSelect, setHSelect] = useState("");
+  const [hotels, setHotels] = useState<any[]>([]);
+  const [users, setUsers] = useState<any[]>([]);
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    setHotels(JSON.parse(localStorage.getItem("hotels") || "[]"));
+    setUsers(JSON.parse(localStorage.getItem("users") || "[]"));
+  }, []);
+
+  function addHotel() {
+    if (!hName) return alert("Hotel ka naam likho");
+    const h = [...hotels, { name: hName, city: hCity }];
+    setHotels(h); localStorage.setItem("hotels", JSON.stringify(h));
+    setHSelect(hName); setHName(""); setHCity("");
+    alert("Hotel ban gaya!");
+  }
+
+  function addUser() {
+    if (!uID || !uPass) return alert("ID + Password likho");
+    if (users.find((x: any) => x.id === uID)) return alert("Ye ID pehle se hai!");
+    const u = [...users, { hotel: hSelect, name: uName, id: uID, pass: uPass, role: uRole }];
+    setUsers(u); localStorage.setItem("users", JSON.stringify(u));
+    setMsg("✅ ID Ban Gayi! ID: " + uID + " | Password: " + uPass + " | Hotel: " + hSelect);
+  }
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", fontFamily: "sans-serif", background: "#f6f6f6" }}>
-      {/* Sidebar */}
-      <div style={{ width: 220, background: "#1e3a8a", color: "white", padding: 20 }}>
-        <h2>Mirza Hotel</h2>
-        <p style={{ fontSize: 12, opacity: 0.7 }}>Super Admin</p>
-        <p style={{ marginTop: 30 }}>📊 Dashboard</p>
-        <p>👥 Users</p>
-        <p>🏨 Hotels</p>
-        <p>🍽️ Menu</p>
-        <p>🧾 Orders</p>
-        <p>💳 Payments</p>
-        <p>⚙️ Settings</p>
-      </div>
+    <div style={{ minHeight: "100vh", background: "#f6f6f6", padding: 20 }}>
+      <div style={{ background: "white", maxWidth: 600, margin: "0 auto", padding: 24, borderRadius: 16 }}>
+        <h1 style={{ fontSize: 26, fontWeight: 800 }}>👑 Super Admin</h1>
+        <p style={{ color: "#666" }}>Sirf Maalik ke liye</p>
 
-      {/* Main */}
-      <div style={{ flex: 1, padding: 20 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 800 }}>Super Admin Dashboard</h1>
+        <h2 style={{ marginTop: 20 }}>1. Add Hotel</h2>
+        <input placeholder="Hotel Ka Naam" value={hName} onChange={(e) => setHName(e.target.value)} style={{ width: "100%", padding: 12, margin: "6px 0", border: "2px solid #ddd", borderRadius: 8, boxSizing: "border-box" }} />
+        <input placeholder="Shehar - Lala Musa" value={hCity} onChange={(e) => setHCity(e.target.value)} style={{ width: "100%", padding: 12, margin: "6px 0", border: "2px solid #ddd", borderRadius: 8, boxSizing: "border-box" }} />
+        <button onClick={addHotel} style={{ width: "100%", padding: 12, background: "black", color: "white", border: 0, borderRadius: 8, fontWeight: 800 }}>+ HOTEL SAVE KARO</button>
 
-        <div style={{ display: "flex", gap: 15, marginTop: 20, flexWrap: "wrap" }}>
-          <div style={{ background: "white", padding: 20, borderRadius: 12, flex: 1, minWidth: 140 }}><p>Total Revenue</p><h2>Rs. 1,245,000</h2></div>
-          <div style={{ background: "white", padding: 20, borderRadius: 12, flex: 1, minWidth: 140 }}><p>Total Hotels</p><h2>12</h2></div>
-          <div style={{ background: "white", padding: 20, borderRadius: 12, flex: 1, minWidth: 140 }}><p>Staff Users</p><h2>28</h2></div>
-        </div>
+        <h2 style={{ marginTop: 25 }}>2. Add User - ID Banao</h2>
+        <select value={hSelect} onChange={(e) => setHSelect(e.target.value)} style={{ width: "100%", padding: 12, margin: "6px 0", border: "2px solid #ddd", borderRadius: 8 }}>
+          <option value="">Hotel Chuno</option>
+          {hotels.map((h: any, i: number) => <option key={i} value={h.name}>{h.name}</option>)}
+        </select>
+        <input placeholder="Naam - Ahmed Waiter" value={uName} onChange={(e) => setUName(e.target.value)} style={{ width: "100%", padding: 12, margin: "6px 0", border: "2px solid #ddd", borderRadius: 8, boxSizing: "border-box" }} />
+        <input placeholder="Login ID - mirza-waiter1" value={uID} onChange={(e) => setUID(e.target.value)} style={{ width: "100%", padding: 12, margin: "6px 0", border: "2px solid #ddd", borderRadius: 8, boxSizing: "border-box" }} />
+        <input placeholder="Password - 1234" value={uPass} onChange={(e) => setUPass(e.target.value)} style={{ width: "100%", padding: 12, margin: "6px 0", border: "2px solid #ddd", borderRadius: 8, boxSizing: "border-box" }} />
+        <select value={uRole} onChange={(e) => setURole(e.target.value)} style={{ width: "100%", padding: 12, margin: "6px 0", border: "2px solid #ddd", borderRadius: 8 }}>
+          <option>Waiter</option><option>Cashier</option><option>Kitchen</option><option>Manager</option>
+        </select>
+        <button onClick={addUser} style={{ width: "100%", padding: 12, background: "black", color: "white", border: 0, borderRadius: 8, fontWeight: 800 }}>+ ID BANAO</button>
+        <p style={{ background: "#f0fdf4", padding: 10, borderRadius: 8 }}>{msg}</p>
 
-        <div style={{ background: "white", padding: 20, borderRadius: 12, marginTop: 20 }}>
-          <h3>Hotels</h3>
-          <p>🏨 Mirza Hotel - Lala Musa - Active ✅</p>
-          <p>🏨 Mirza Hotel 2 - Gujrat - Active ✅</p>
-          <button style={{ background: "#16a34a", color: "white", border: "none", padding: "10px 20px", borderRadius: 8, fontWeight: 700, marginTop: 10 }}>+ Add New Hotel</button>
-        </div>
-
-        <div style={{ background: "white", padding: 20, borderRadius: 12, marginTop: 20 }}>
-          <h3>Staff Users</h3>
-          {users.map((u, i) => (
-            <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid #eee" }}>
-              <span>{u.name} - {u.role}</span>
-              <button
-                onClick={() => {
-                  const copy = [...users];
-                  copy[i].active = !copy[i].active;
-                  setUsers(copy);
-                }}
-                style={{ background: u.active ? "#16a34a" : "#dc2626", color: "white", border: "none", padding: "6px 14px", borderRadius: 20, fontWeight: 700 }}
-              >
-                {u.active ? "ON" : "OFF"}
-              </button>
-            </div>
-          ))}
-          <button style={{ background: "black", color: "white", border: "none", padding: "10px 20px", borderRadius: 8, fontWeight: 700, marginTop: 15 }}>+ Add New User</button>
-        </div>
+        <h3>Bani Hui IDs</h3>
+        {users.map((x: any, i: number) => (
+          <div key={i} style={{ background: "#f9fafb", padding: 10, borderRadius: 8, margin: "6px 0" }}>
+            <b>{x.name}</b> - {x.hotel}<br />ID: {x.id} - Pass: {x.pass} - Role: {x.role}
+          </div>
+        ))}
       </div>
     </div>
   );
