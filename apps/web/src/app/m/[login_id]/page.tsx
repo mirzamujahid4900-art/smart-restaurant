@@ -41,7 +41,6 @@ export default function CustomerMenu() {
     if (loginId) load();
   }, [loginId]);
 
-  // Order Status live check - har 5 second baad
   useEffect(() => {
     if (!placedOrder?.id) return;
     const timer = setInterval(async () => {
@@ -54,6 +53,17 @@ export default function CustomerMenu() {
   const addToCart = (item: any) => setCart([...cart, item]);
   const removeFromCart = (i: number) => { const c = [...cart]; c.splice(i, 1); setCart(c); };
   const total = cart.reduce((s, it) => s + Number(it.price || 0), 0);
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) return alert("Location not supported!");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setAddress("https://maps.google.com/?q=" + pos.coords.latitude + "," + pos.coords.longitude);
+        alert("Location Pin Lag Gaya!");
+      },
+      () => alert("Location allow karein, phir dobara try karein!")
+    );
+  };
 
   const placeOrder = async () => {
     if (cart.length === 0) return alert("Cart is empty!");
@@ -91,7 +101,6 @@ export default function CustomerMenu() {
   if (loading) return <p style={{ padding: 20 }}>Loading Menu...</p>;
   if (!restaurant) return <p style={{ padding: 20 }}>Restaurant Not Found!</p>;
 
-  // Agar order ho gaya hai to BILL + STATUS dikhao
   if (placedOrder) {
     return (
       <div style={{ padding: 20, maxWidth: 500, margin: "auto", fontFamily: "sans-serif", textAlign: "center" }}>
@@ -132,7 +141,8 @@ export default function CustomerMenu() {
       {orderType === "Delivery" && (
         <>
           <input placeholder="Phone Number * - Lazmi Hai" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: "100%", padding: 12, fontSize: 16, marginBottom: 10, boxSizing: "border-box" }} />
-          <textarea placeholder="Full Address * - Ghar ka mukammal address likhein" value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: "100%", padding: 12, fontSize: 16, marginBottom: 10, boxSizing: "border-box", height: 70 }} />
+          <button type="button" onClick={useMyLocation} style={{ width: "100%", padding: 12, background: "#2563eb", color: "white", fontSize: 16, border: "none", marginBottom: 10 }}>📍 Map Se Location Pin Lagao</button>
+          <textarea placeholder="Full Address * - Ya khud likhein" value={address} onChange={(e) => setAddress(e.target.value)} style={{ width: "100%", padding: 12, fontSize: 16, marginBottom: 10, boxSizing: "border-box", height: 70 }} />
         </>
       )}
       {menuItems.length === 0 && <p>No menu items yet. Please ask restaurant.</p>}
