@@ -1,60 +1,43 @@
 "use client";
-import { useState, useEffect } from "react";
-import { supabase } from "../lip/supabaseclient";
+import { useState } from "react";
 
-export default function Orders() {
-  const [restaurant, setRestaurant] = useState<any>(null);
-  const [orders, setOrders] = useState<any[]>([]);
+const initialTables = [
+  { id: 1, status: "FREE", order: "-", bill: 0 },
+  { id: 2, status: "OCCUPIED", order: "Biryani x 2", bill: 700 },
+  { id: 3, status: "BILL PENDING", order: "Karahi x 1, Chai x 4", bill: 2050 },
+  { id: 4, status: "FREE", order: "-", bill: 0 },
+  { id: 5, status: "OCCUPIED", order: "Zinger x 2", bill: 1100 },
+  { id: 6, status: "FREE", order: "-", bill: 0 },
+];
 
-  useEffect(() => {
-    const saved = localStorage.getItem("restaurant");
-    if (saved) {
-      const r = JSON.parse(saved);
-      setRestaurant(r);
-      loadOrders(r.id);
-    } else {
-      window.location.href = "/login";
-    }
-  }, []);
+export default function OrdersPage() {
+  const [tables, setTables] = useState(initialTables);
 
-  const loadOrders = async (restId: string) => {
-    const { data } = await supabase.from("orders").select("*").eq("restaurant_id", restId).order("id", { ascending: false });
-    if (data) setOrders(data);
+  const getColor = (s: string) => {
+    if (s === "FREE") return "#16a34a";
+    if (s === "OCCUPIED") return "#dc2626";
+    return "#f59e0b";
   };
-
-  const updateStatus = async (id: number, status: string) => {
-    await supabase.from("orders").update({ status: status }).eq("id", id);
-    if (restaurant) loadOrders(restaurant.id);
-  };
-
-  const markDone = async (id: number) => updateStatus(id, "Done");
 
   return (
-    <div style={{ padding: 15, maxWidth: 800, margin: "auto", fontFamily: "sans-serif" }}>
-      <h1>Orders - {restaurant?.name || ""}</h1>
-      <button onClick={() => restaurant && loadOrders(restaurant.id)} style={{ padding: "8px 15px", marginBottom: 15 }}>Refresh Orders</button>
-      {orders.length === 0 && <p>No orders yet.</p>}
-      {orders.map((o: any) => (
-        <div key={o.id} style={{ border: "2px solid black", padding: 15, marginBottom: 15 }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <h3 style={{ margin: 0 }}>{o.order_type === "Delivery" ? "🛵 HOME DELIVERY" : "🍽️ TABLE " + (o.table_no || o.table)}</h3>
-            <b style={{ background: o.status === "Pending" ? "#facc15" : o.status === "Preparing" ? "#fb923c" : o.status === "Ready" ? "#16a34a" : "#ddd", padding: "4px 10px" }}>{o.status}</b>
+    <div style={{ background: "#f6f6f6", minHeight: "100vh", padding: 20, fontFamily: "sans-serif" }}>
+      <h1 style={{ fontSize: 28, fontWeight: 800 }}>Orders + Tables</h1>
+      <p style={{ color: "#666" }}>Sabz = FREE | Laal = OCCUPIED | Peela = BILL PENDING</p>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 15, marginTop: 20 }}>
+        {tables.map((t) => (
+          <div key={t.id} style={{ background: "white", padding: 15, borderRadius: 12, borderTop: `6px solid ${getColor(t.status)}` }}>
+            <h2>Table {t.id}</h2>
+            <p style={{ background: getColor(t.status), color: "white", display: "inline-block", padding: "4px 10px", borderRadius: 20, fontSize: 12, fontWeight: 700 }}>{t.status}</p>
+            <p style={{ marginTop: 10 }}>Order: {t.order}</p>
+            <p style={{ fontWeight: 700 }}>Total Bill: Rs. {t.bill}</p>
+            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+              <button style={{ flex: 1, background: "black", color: "white", border: "none", padding: 10, borderRadius: 8, fontWeight: 700 }}>Start Order</button>
+              <button style={{ flex: 1, background: "#16a34a", color: "white", border: "none", padding: 10, borderRadius: 8, fontWeight: 700 }}>Bill Print</button>
+            </div>
           </div>
-          <p><b>Customer:</b> {o.customer_name || o.customerName}</p>
-          {o.phone && <p><b>Phone:</b> {o.phone} <a href={`tel:${o.phone}`}>📞 Call</a></p>}
-          {o.address && <p><b>Address:</b> {o.address}</p>}
-          <hr />
-          {(o.items || []).map((it: any, i: number) => (
-            <div key={i} style={{ display: "flex", justifyContent: "space-between" }}><span>{it.name} x1</span><span>Rs {it.price}</span></div>
-          ))}
-          <h3>Total: Rs {o.total}</h3>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button onClick={() => updateStatus(o.id, "Preparing")} style={{ padding: "8px 12px", background: "#fb923c", color: "white", border: "none" }}>👨‍🍳 Preparing</button>
-            <button onClick={() => updateStatus(o.id, "Ready")} style={{ padding: "8px 12px", background: "#16a34a", color: "white", border: "none" }}>✅ Ready</button>
-            <button onClick={() => markDone(o.id)} style={{ padding: "8px 12px", background: "black", color: "white", border: "none" }}>Done</button>
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
