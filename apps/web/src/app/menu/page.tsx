@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { supabase } from "../../lip/supabaseclient";
+import { supabase } from "../lip/supabaseclient";
 
 export default function MenuPage() {
   const [restaurant, setRestaurant] = useState<any>(null);

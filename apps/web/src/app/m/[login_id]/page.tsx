@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { supabase } from "../../../lib/supabaseclient";
+import { supabase } from "../../lip/supabaseclient";
 
 export default function CustomerMenu() {
   const params = useParams();
