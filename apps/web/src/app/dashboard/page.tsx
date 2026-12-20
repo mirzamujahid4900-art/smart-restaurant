@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { supabase } from "../lib/supabaseclient";
+import { supabase } from "../../lip/supabaseclient";
 
 export default function Dashboard() {
   const [restaurant, setRestaurant] = useState<any>(null);
@@ -39,10 +39,7 @@ export default function Dashboard() {
 
   return (
     <div style={{ background: "#FFF7F0", minHeight: "100vh", fontFamily: "sans-serif", display: "flex" }}>
-      {/* LEFT SIDEBAR - Reztro Style */}
-      <div style={{ width: 230, background: "#fff", padding: 20, display: "none" }} id="sidebar"></div>
       <div style={{ flex: 1, padding: 20, maxWidth: 1100, margin: "auto", width: "100%" }}>
-        {/* TOP HEADER */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
           <div>
             <p style={{ margin: 0, color: "#888" }}>👋 Hello,</p>
@@ -55,7 +52,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* TOP MENU BUTTONS - Mobile ke liye */}
         <div style={{ display: "flex", gap: 8, marginTop: 18, flexWrap: "wrap" }}>
           <a href="/dashboard" style={{ background: "#FF6B00", color: "#fff", padding: "8px 16px", borderRadius: 20, textDecoration: "none", fontWeight: "bold", fontSize: 14 }}>🏠 Dashboard</a>
           <a href="/orders" style={{ background: "#fff", color: "#333", padding: "8px 16px", borderRadius: 20, textDecoration: "none", fontWeight: "bold", fontSize: 14, border: "1px solid #eee" }}>📦 Orders ({pending})</a>
@@ -63,7 +59,6 @@ export default function Dashboard() {
           <a href="/qr" style={{ background: "#fff", color: "#333", padding: "8px 16px", borderRadius: 20, textDecoration: "none", fontWeight: "bold", fontSize: 14, border: "1px solid #eee" }}>📷 QR Code</a>
         </div>
 
-        {/* 4 STATS CARDS - Reztro jaisa */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 12, marginTop: 20 }}>
           <div style={{ ...card, background: "#FF6B00", color: "#fff" }}>
             <p style={{ margin: 0, opacity: 0.9, fontSize: 13 }}>Total Revenue</p>
@@ -87,7 +82,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* TRENDING MENU + RECENT ORDERS */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 14, marginTop: 16 }}>
           <div style={card}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
